@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cadastro de Usuário</title>
+  <link rel="stylesheet" href="login.css" />
+</head>
+<body>
+  <main class="login-container">
+    <h1>Criar Conta</h1>
+
+    <form id="cadastroForm">
+      <div class="campo">
+        <label for="novoUsuario">Usuario</label>
+        <input type="text" id="novoUsuario" name="novoUsuario" placeholder="Escolha um usuário" required />
+      </div>
+
+      <div class="campo">
+        <label for="novaSenha">Senha</label>
+        <input type="password" id="novaSenha" name="novaSenha" placeholder="Crie uma senha" required />
+      </div>
+
+      <div class="campo">
+        <label for="confirmarSenha">Confirmar senha</label>
+        <input type="password" id="confirmarSenha" name="confirmarSenha" placeholder="Repita a senha" required />
+      </div>
+
+      <p id="mensagemCadastro" class="erro" aria-live="polite"></p>
+
+      <button type="submit">Cadastrar</button>
+    </form>
+
+    <p class="rodape-link">
+      Já tem conta? <a href="index.html">Fazer login</a>
+    </p>
+  </main>
+
+  <script src="cadastro.js"></script>
+</body>
+</html>

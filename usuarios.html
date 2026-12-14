@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Usuários Cadastrados</title>
+  <link rel="stylesheet" href="dashboard.css" />
+  <style>
+    .acoes {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .btn-editar {
+      background: #dbeafe;
+      color: #1d4ed8;
+      border: none;
+      border-radius: 6px;
+      padding: 6px 10px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: bold;
+    }
+
+    .btn-editar:hover {
+      background: #bfdbfe;
+    }
+
+    .aviso-topo {
+      margin-bottom: 14px;
+      font-size: 13px;
+      color: #475569;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-esq">
+      <h2>Usuários Cadastrados</h2>
+    </div>
+    <div class="topbar-dir">
+      <a href="dashboard.html" style="color:#fff;text-decoration:none;font-size:14px;">Dashboard</a>
+      <a href="cadastro.html" style="padding:8px 12px;background:#2563eb;color:#fff;text-decoration:none;border-radius:6px;font-size:13px;font-weight:bold;">+ Novo Usuário</a>
+      <button id="btnSair" class="btn-sair" type="button">Sair</button>
+    </div>
+  </header>
+
+  <main class="conteudo">
+    <section class="painel-box">
+      <h2>Gerenciar Usuários</h2>
+      <p class="aviso-topo">
+        O usuário padrão <strong>admin</strong> é fixo no código; os demais ficam salvos no <code>localStorage</code> deste navegador.
+      </p>
+
+      <div class="tabela-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Usuário</th>
+              <th>Senha</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+          <tbody id="tabelaUsuarios"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const usuarioLogado = sessionStorage.getItem("usuarioLogado");
+    if (!usuarioLogado) {
+      window.location.href = "index.html";
+    }
+
+    document.getElementById("btnSair").addEventListener("click", () => {
+      sessionStorage.removeItem("usuarioLogado");
+      window.location.href = "index.html";
+    });
+
+    const CHAVE_USUARIOS = "usuariosCadastrados";
+    const tabelaUsuarios = document.getElementById("tabelaUsuarios");
+
+    function lerUsuarios() {
+      const salvos = localStorage.getItem(CHAVE_USUARIOS);
+      return salvos ? JSON.parse(salvos) : [];
+    }
+
+    function salvarUsuarios(lista) {
+      localStorage.setItem(CHAVE_USUARIOS, JSON.stringify(lista));
+      renderizarUsuarios();
+    }
+
+    function renderizarUsuarios() {
+      const usuarios = lerUsuarios();
+      tabelaUsuarios.innerHTML = "";
+
+      const trAdmin = document.createElement("tr");
+      trAdmin.innerHTML = `
+        <td>-</td>
+        <td><strong>admin</strong> (padrão)</td>
+        <td>••••</td>
+        <td><span style="font-size:12px;color:#64748b;">Fixo no sistema</span></td>
+      `;
+      tabelaUsuarios.appendChild(trAdmin);
+
+      if (usuarios.length === 0) {
+        const trVazio = document.createElement("tr");
+        trVazio.innerHTML = `<td colspan="4" class="vazio">Nenhum usuário adicional cadastrado.</td>`;
+        tabelaUsuarios.appendChild(trVazio);
+        return;
+      }
+
+      usuarios.forEach((item, index) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${index + 1}</td>
+          <td>${item.usuario}</td>
+          <td>${item.senha}</td>
+          <td class="acoes">
+            <button type="button" class="btn-editar" data-index="${index}">Editar</button>
+            <button type="button" class="btn-excluir" data-index="${index}">Excluir</button>
+          </td>
+        `;
+        tabelaUsuarios.appendChild(tr);
+      });
+    }
+
+    tabelaUsuarios.addEventListener("click", (event) => {
+      const btn = event.target;
+      const index = Number(btn.dataset.index);
+      if (Number.isNaN(index)) return;
+
+      const usuarios = lerUsuarios();
+      const alvo = usuarios[index];
+      if (!alvo) return;
+
+      if (btn.classList.contains("btn-excluir")) {
+        if (!confirm(`Deseja excluir o usuário "${alvo.usuario}"?`)) return;
+
+        const nomeExcluido = alvo.usuario;
+        usuarios.splice(index, 1);
+        salvarUsuarios(usuarios);
+
+        if (usuarioLogado === nomeExcluido) {
+          sessionStorage.removeItem("usuarioLogado");
+          window.location.href = "index.html";
+        }
+      }
+
+      if (btn.classList.contains("btn-editar")) {
+        const novoNome = prompt("Novo nome de usuário (mín. 3 caracteres):", alvo.usuario);
+        if (novoNome === null) return;
+        const nomeLimpo = novoNome.trim();
+
+        if (nomeLimpo.length < 3) {
+          alert("O usuário deve ter pelo menos 3 caracteres.");
+          return;
+        }
+
+        const duplicado =
+          nomeLimpo.toLowerCase() === "admin" ||
+          usuarios.some((u, i) => i !== index && u.usuario.toLowerCase() === nomeLimpo.toLowerCase());
+
+        if (duplicado) {
+          alert("Esse nome de usuário já está em uso.");
+          return;
+        }
+
+        const novaSenha = prompt("Nova senha (mín. 4 caracteres):", alvo.senha);
+        if (novaSenha === null) return;
+
+        if (novaSenha.length < 4) {
+          alert("A senha deve ter pelo menos 4 caracteres.");
+          return;
+        }
+
+        const nomeAntigo = alvo.usuario;
+        usuarios[index] = { usuario: nomeLimpo, senha: novaSenha };
+        salvarUsuarios(usuarios);
+
+        if (usuarioLogado === nomeAntigo) {
+          sessionStorage.setItem("usuarioLogado", nomeLimpo);
+        }
+      }
+    });
+
+    renderizarUsuarios();
+  </script>
+</body>
+</html>

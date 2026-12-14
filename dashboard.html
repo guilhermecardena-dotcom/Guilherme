@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard</title>
+  <link rel="stylesheet" href="dashboard.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-esq">
+      <button id="btnMenu" class="btn-menu" type="button" aria-label="Alternar menu">☰</button>
+      <h2>Dashboard</h2>
+    </div>
+    <div class="topbar-dir">
+      <span id="badgeUsuario" class="badge-usuario"></span>
+      <button id="btnSair" class="btn-sair" type="button">Sair</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside id="sidebar" class="sidebar">
+      <nav>
+        <a href="#visao-geral" class="nav-link ativo">Visão Geral</a>
+        <a href="#registros" class="nav-link">Registros</a>
+        <a href="#novo-item" class="nav-link">Novo Cadastro</a>
+      </nav>
+    </aside>
+
+    <main class="conteudo">
+      <section id="visao-geral">
+        <h1>Bem-vindo ao sistema</h1>
+        <p id="boasVindas" class="subtitulo"></p>
+
+        <div class="cards-grid">
+          <article class="card">
+            <span class="card-titulo">Total de Registros</span>
+            <strong id="totalRegistros" class="card-valor">0</strong>
+          </article>
+          <article class="card">
+            <span class="card-titulo">Ativos</span>
+            <strong id="totalAtivos" class="card-valor">0</strong>
+          </article>
+          <article class="card">
+            <span class="card-titulo">Pendentes</span>
+            <strong id="totalPendentes" class="card-valor">0</strong>
+          </article>
+        </div>
+      </section>
+
+      <section id="novo-item" class="painel-box">
+        <h2>Adicionar Registro Rápido</h2>
+        <form id="formRegistro" class="form-grid">
+          <input type="text" id="nomeItem" placeholder="Nome ou descrição do item" required />
+          <select id="statusItem">
+            <option value="Ativo">Ativo</option>
+            <option value="Pendente">Pendente</option>
+          </select>
+          <button type="submit" class="btn-primario">Salvar</button>
+        </form>
+      </section>
+
+      <section id="registros" class="painel-box">
+        <div class="cabecalho-secao">
+          <h2>Registros do Sistema</h2>
+          <input type="search" id="buscaItem" placeholder="Buscar registro..." />
+        </div>
+
+        <div class="tabela-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Descrição</th>
+                <th>Status</th>
+                <th>Ação</th>
+              </tr>
+            </thead>
+            <tbody id="corpoTabela"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const usuarioLogado = sessionStorage.getItem("usuarioLogado");
+    if (!usuarioLogado) {
+      window.location.href = "index.html";
+    } else {
+      document.getElementById("boasVindas").textContent =
+        `Sessão ativa para o usuário: ${usuarioLogado}`;
+      document.getElementById("badgeUsuario").textContent = usuarioLogado;
+    }
+
+    document.getElementById("btnSair").addEventListener("click", () => {
+      sessionStorage.removeItem("usuarioLogado");
+      window.location.href = "index.html";
+    });
+
+    const btnMenu = document.getElementById("btnMenu");
+    const sidebar = document.getElementById("sidebar");
+    btnMenu.addEventListener("click", () => {
+      sidebar.classList.toggle("fechado");
+    });
+
+    const CHAVE_ITENS = "itensDashboard_" + (usuarioLogado || "padrao");
+    let itens = JSON.parse(localStorage.getItem(CHAVE_ITENS)) || [
+      { id: 1, nome: "Cadastro inicial de teste", status: "Ativo" },
+      { id: 2, nome: "Revisão de dados do sistema", status: "Pendente" }
+    ];
+
+    const corpoTabela = document.getElementById("corpoTabela");
+    const buscaItem = document.getElementById("buscaItem");
+
+    function salvarERenderizar() {
+      localStorage.setItem(CHAVE_ITENS, JSON.stringify(itens));
+      renderizar();
+    }
+
+    function renderizar() {
+      const termo = buscaItem.value.trim().toLowerCase();
+      const filtrados = itens.filter(item =>
+        item.nome.toLowerCase().includes(termo) ||
+        item.status.toLowerCase().includes(termo)
+      );
+
+      document.getElementById("totalRegistros").textContent = itens.length;
+      document.getElementById("totalAtivos").textContent =
+        itens.filter(i => i.status === "Ativo").length;
+      document.getElementById("totalPendentes").textContent =
+        itens.filter(i => i.status === "Pendente").length;
+
+      corpoTabela.innerHTML = "";
+
+      if (filtrados.length === 0) {
+        corpoTabela.innerHTML = `<tr><td colspan="4" class="vazio">Nenhum registro encontrado.</td></tr>`;
+        return;
+      }
+
+      filtrados.forEach((item, index) => {
+        const tr = document.createElement("tr");
+        const classeStatus = item.status === "Ativo" ? "status-ativo" : "status-pendente";
+        tr.innerHTML = `
+          <td>${index + 1}</td>
+          <td>${item.nome}</td>
+          <td><span class="badge-status ${classeStatus}">${item.status}</span></td>
+          <td><button type="button" class="btn-excluir" data-id="${item.id}">Excluir</button></td>
+        `;
+        corpoTabela.appendChild(tr);
+      });
+    }
+
+    document.getElementById("formRegistro").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const inputNome = document.getElementById("nomeItem");
+      const selectStatus = document.getElementById("statusItem");
+      const nome = inputNome.value.trim();
+      if (!nome) return;
+
+      itens.push({
+        id: Date.now(),
+        nome,
+        status: selectStatus.value
+      });
+
+      inputNome.value = "";
+      salvarERenderizar();
+    });
+
+    corpoTabela.addEventListener("click", (e) => {
+      if (e.target.classList.contains("btn-excluir")) {
+        const id = Number(e.target.dataset.id);
+        itens = itens.filter(item => item.id !== id);
+        salvarERenderizar();
+      }
+    });
+
+    buscaItem.addEventListener("input", renderizar);
+
+    renderizar();
+  </script>
+</body>
+</html>

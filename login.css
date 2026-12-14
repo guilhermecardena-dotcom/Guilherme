@@ -1,0 +1,94 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+body {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #162232;
+  padding: 16px;
+}
+
+.login-container {
+  width: 100%;
+  max-width: 380px;
+  background-color: #ffffff;
+  border-radius: 10px;
+  padding: 32px 28px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+}
+
+.login-container h1 {
+  text-align: center;
+  font-size: 24px;
+  color: #0f172a;
+  margin-bottom: 24px;
+}
+
+.campo {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 16px;
+}
+
+.campo label {
+  font-size: 14px;
+  color: #1e293b;
+  margin-bottom: 6px;
+}
+
+.campo input {
+  padding: 10px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  font-size: 15px;
+}
+
+.campo input:focus {
+  outline: none;
+  border-color: #2563eb;
+}
+
+.erro {
+  color: #dc2626;
+  font-size: 13px;
+  min-height: 18px;
+  margin-bottom: 12px;
+}
+
+button[type="submit"] {
+  width: 100%;
+  padding: 12px;
+  background-color: #2563eb;
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: bold;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+button[type="submit"]:hover {
+  background-color: #1d4ed8;
+}
+.rodape-link {
+  margin-top: 16px;
+  text-align: center;
+  font-size: 14px;
+  color: #475569;
+}
+
+.rodape-link a {
+  color: #2563eb;
+  font-weight: bold;
+  text-decoration: none;
+}
+
+.rodape-link a:hover {
+  text-decoration: underline;
+}
